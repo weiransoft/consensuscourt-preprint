@@ -1,6 +1,6 @@
 # ConsensusCourt: Procedural Evidence Arbitration for Scientific Claims in Multi-Agent Research Pipelines
 
-**Preprint companion repository** · Wei Wang · Shanghai Zhaowei Technology Development Co., Ltd.
+**Preprint companion repository** · Wei Wang · Hongene Biotechnology Limited
 
 本仓库是 ConsensusCourt 论文的公开复现包，包含论文 LaTeX/PDF、论文法庭核与实验基线、确定性实验管线、pytest 测试，以及论文表格引用的冻结 JSON/JSONL 数据。
 
