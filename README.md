@@ -1,6 +1,6 @@
 # ConsensusCourt: Procedural Evidence Arbitration for Scientific Claims in Multi-Agent Research Pipelines
 
-**Preprint companion repository** · Wei Wang · Shanghai Hongene Biologics Tech Co., Ltd.
+**Preprint companion repository** · Wei Wang · Shanghai Zhaowei Technology Development Co., Ltd.
 
 本仓库是 ConsensusCourt 论文的公开复现包，包含论文 LaTeX/PDF、论文法庭核与实验基线、确定性实验管线、pytest 测试，以及论文表格引用的冻结 JSON/JSONL 数据。
 
@@ -155,5 +155,5 @@ tectonic main.tex
 
 ## 联系方式
 
-- 通讯作者：Wei Wang（上海泓博智源医药股份有限公司，AI 高级工程师）
+- 通讯作者：Wei Wang（上海兆维科技发展有限公司 AI 资深工程师）
 - 邮箱：wangwei8@hongene.com
