@@ -16,8 +16,8 @@ from typing import List, Optional
 
 import pytest
 
-from app.core.virtual_lab.consensus_court import Evidence, EvidenceScore
-from app.core.virtual_lab.rubric_engine import (
+from court.consensus_court import Evidence, EvidenceScore
+from court.rubric_engine import (
     AsymmetricRubric,
     ContradictionPair,
     DrillBeforeDisposition,

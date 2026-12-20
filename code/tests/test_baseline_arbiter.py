@@ -18,13 +18,13 @@ if str(_BACKEND_ROOT) not in sys.path:
 
 import pytest  # noqa: E402
 
-from app.core.virtual_lab.baseline_arbiter import (  # noqa: E402
+from court.baseline_arbiter import (  # noqa: E402
     BASELINE_ARBITERS,
     EloArbiter,
     MajorityVote,
     SingleJudge,
 )
-from app.core.virtual_lab.consensus_court import Evidence, EvidenceScore  # noqa: E402
+from court.consensus_court import Evidence, EvidenceScore  # noqa: E402
 
 
 # ---------------------------------------------------------------------------

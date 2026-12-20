@@ -45,7 +45,6 @@ from pathlib import Path
 import httpx
 
 # 导入 app 前的环境变量兜底（与 test_pilot_h2a.py 相同模式）
-os.environ.setdefault("SCIMINER_API_KEY", "test-key-for-pilot")
 os.environ.setdefault("DB_PASSWORD", "test-password-for-pilot")
 
 from tests.ddb.l1_generator import generate  # noqa: E402
@@ -102,7 +101,7 @@ class _FlakyMockClient(httpx.AsyncClient):
 
 def _build_verifier(failure_rate: float, seed: int, invalid_share: float = 0.5):
     """构造 CitationVerifier 并注入故障 mock 客户端。"""
-    from app.core.virtual_lab.auto_validator import CitationVerifier
+    from court.auto_validator import CitationVerifier
 
     rng = random.Random(seed)
     client = _FlakyMockClient(
@@ -176,7 +175,7 @@ def _rule_screen_case(case: dict) -> bool:
     规则初筛：与 H2a 的有罪推定口径一致（任一证据形式缺陷 → 案例拒绝）。
     H3 实验里该步为两策略共享底座，差异只发生在引用验证定罪规则。
     """
-    from app.core.virtual_lab.consensus_court import Evidence, RuleEngine
+    from court.consensus_court import Evidence, RuleEngine
 
     engine = RuleEngine()
     for ev in case["evidences"]:

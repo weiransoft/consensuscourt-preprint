@@ -74,14 +74,13 @@ if str(_BACKEND_ROOT) not in sys.path:
 
 import os
 
-os.environ.setdefault("SCIMINER_API_KEY", "l4-generator-placeholder")
 os.environ.setdefault("DB_PASSWORD", "l4-generator-placeholder")
 
-from app.core.virtual_lab.consensus_court import (  # noqa: E402
+from court.consensus_court import (  # noqa: E402
     Evidence,
     EvidenceScorer,
 )
-from app.core.virtual_lab.rubric_engine import (  # noqa: E402
+from court.rubric_engine import (  # noqa: E402
     ASPECT_TRIGGER_LEXICON,
     KEYWORD_PAIR_SPECS,
     NEGATION_PREFIXES,

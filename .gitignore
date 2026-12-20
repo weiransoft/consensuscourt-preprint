@@ -1,0 +1,47 @@
+# =============================================================================
+# ConsensusCourt 论文公开仓库提交边界
+# 仅忽略本地生成产物、密钥环境和明确不公开的内部过程材料；
+# code/tests/ddb 下随论文发布的冻结 JSON/JSONL 数据必须继续跟踪。
+# =============================================================================
+
+# macOS 与 Python 缓存
+.DS_Store
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# 本地虚拟环境
+.venv/
+.venv*/
+venv/
+env/
+
+# 环境变量与密钥（只允许显式保留 .env.example 模板）
+.env
+.env.*
+!.env.example
+
+# 日志、临时文件和压缩发布包
+*.log
+*.tmp
+*.bak
+*.bak[0-9]
+*.tar
+*.tar.gz
+*.zip
+
+# 内部设计、证据、评审、投稿过程材料和重复打包目录
+/design/
+/review/
+/reports/
+/arxiv_upload/
+/ENDORSEMENT_EMAILS.md
+/paper/ADVERSARIAL_REVIEW.md
+/paper/PREPRINT_PREVIEW.md
+/paper/COVER_LETTER_*.md
+/paper/SUBMISSION_CHECKLIST.md

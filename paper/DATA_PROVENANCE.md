@@ -1,5 +1,19 @@
 # 图表数据引用清单（DATA_PROVENANCE）
 
+> 路径基准：本清单中所有 `backend/...`、`design/...`、`reports/...` 路径均相对
+> **发布包根目录**（即包含 `backend/`、`paper/`、`design/`、`reports/` 的目录）。
+> 机器可读报告的权威再生成位置是 `backend/tests/ddb/`（由 `backend/tests/scripts/`
+> 下的确定性管线在回归运行时以 seed=42 重写）；根目录 `reports/` 是论文投稿冻结时
+> （2026-09-21）11 份论文表格引用 JSON 的快照，便于不进入代码树的审稿人查阅。两份
+> 拷贝在所有论文引用的裁决级/汇总指标上一致，仅 `generated_at` 时间戳与案例研究中一条
+> 陈旧证据随评估日期衰减约 0.001 的 `recency_score` 子分存在预期差异（论文不引用该子分），
+> 不构成第二个冲突数据源。发布包自带可运行的真实 `backend/` 代码树（应用模块、生成器、
+> 测试、数据与脚本，无 mock/占位实现），零 LLM 主回归一键命令：
+> `bash backend/tests/scripts/run_v03_regression.sh`（Python 3.11，无需
+> MySQL/Redis；数据库相关测试使用内存 SQLite，非密测试默认值由
+> `backend/tests/conftest.py` 引导。注：`omnipath` 等可选生物医学客户端在导入期可能
+> 以 1 秒超时探测其公共服务，离线时捕获异常并安全降级，不影响任何红线结果）。
+
 本清单将预印本 `main.tex` 中每一处定量主张映射到其唯一数据源——
 `backend/tests/ddb/` 下的机器可读实验报告（确定性、零 LLM 管线生成，seed=42；
 §6.10 两项 LLM 消融为例外，调用托管 qwen-flash，端点配置见附录 Reproducibility）。
@@ -24,7 +38,7 @@
 | §6.9（案例研究） | DDB-L2-0001（convicted/有条件支持/0.528/intensity=3/金标对命中）+ DDB-L2-0005（无法裁决/0.0/escalated/全过滤） | `case_study_report.json` | `case_studies[*].{verdict_chain,abp_convergence,gold_pair_detection,timeline}`、`honesty_note` |
 | §6.9（H2b 锁） | L2 10/10 正例 rubric 直评检出金标对 | `test_l2_v03_locks.py`（金标召回结构锁）+ `l2_cases.json` `ground_truth.contradiction_pairs` | — |
 | §6.10 Tab.7 (`tab:llmabl`) | LLM 仲裁器消融（reject 口径 recall 0.983 ci[0.9114,0.9971] / FPR 0.5 ci[0.4205,0.5795]）+ LLM-debate 头对头（recall 0.7 ci[0.5749,0.801] / FPR 0.3716 ci[0.2979,0.4518]）+ 冻结法庭参考（1.0/0.0） | `llm_arbiter_report.json` / `llm_debate_report.json` | `llm_arbiter.reject.*`、`llm_debate.reject.*`、`frozen_court_reference.*`、`deltas_vs_court_reject.*`、`sensitivity_exclude_unparsed.*`、`parse_failures=0`、`call_failures=0`、`red_line_violations=[]`（托管 qwen-flash，temperature=0，seed=42） |
-| 附录 A | 13 角色权重表 | `role_weight_calibration.json` `base_weights` + `backend/design/paper-appendix-d-role-profiles.md` | — |
+| 附录 A | 13 角色权重表 | `role_weight_calibration.json` `base_weights` + 发布包根目录 `design/paper-appendix-d-role-profiles.md` | — |
 
 ## 诚实边界（论文 Limitations 的数据源侧对应）
 
@@ -37,7 +51,9 @@
 3. 全部实验为冒烟/回归规模（60–300 例/格点），主实验规模放大走同一管线。
 4. 主基准与全部红线实验零 LLM 调用；平台 LLM 栈（vLLM + Qwen）不在本文
    实验范围内；§6.10 两项消融调用托管 qwen-flash（非平台栈），端点与模型配置
-   在 `backend/.env` 的 `LLM_EXPERIMENT_*` 变量（不入仓库）。
+   通过 `LLM_EXPERIMENT_*` 环境变量提供（可复制 `backend/.env.example` 为
+   `backend/.env` 后填写，`llm_experiment_lib.py` 会加载该文件）。**发布包不携带
+   任何真实 `.env`、API key 或口令**；零 LLM 主回归不读取这些密钥即可完整运行。
 
 ## 引用真实性
 

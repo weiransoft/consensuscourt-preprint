@@ -26,12 +26,11 @@ _SCRIPTS_DIR = _BACKEND_ROOT / "tests" / "scripts"
 if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 
-os.environ.setdefault("SCIMINER_API_KEY", "test-placeholder")
 os.environ.setdefault("DB_PASSWORD", "test-placeholder")
 
 import pytest  # noqa: E402
 
-from app.core.virtual_lab.consensus_court import ConsensusCourt  # noqa: E402
+from court.consensus_court import ConsensusCourt  # noqa: E402
 from run_ablation_v03 import (  # noqa: E402
     COURT_MODES,
     _to_evidence,

@@ -29,16 +29,15 @@ _BACKEND_ROOT = Path(__file__).resolve().parents[2]
 if str(_BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(_BACKEND_ROOT))
 
-os.environ.setdefault("SCIMINER_API_KEY", "ddb-v03-placeholder")
 os.environ.setdefault("DB_PASSWORD", "ddb-v03-placeholder")
 
 import pytest  # noqa: E402
 
-from app.core.virtual_lab.consensus_court import (  # noqa: E402
+from court.consensus_court import (  # noqa: E402
     Evidence,
     EvidenceScorer,
 )
-from app.core.virtual_lab.rubric_engine import (  # noqa: E402
+from court.rubric_engine import (  # noqa: E402
     Aspect,
     AspectInferrer,
     AsymmetricRubric,

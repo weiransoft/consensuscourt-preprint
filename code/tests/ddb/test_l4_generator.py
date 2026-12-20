@@ -24,16 +24,15 @@ _BACKEND_ROOT = Path(__file__).resolve().parents[2]
 if str(_BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(_BACKEND_ROOT))
 
-os.environ.setdefault("SCIMINER_API_KEY", "ddb-v03-placeholder")
 os.environ.setdefault("DB_PASSWORD", "ddb-v03-placeholder")
 
 import pytest  # noqa: E402
 
-from app.core.virtual_lab.consensus_court import (  # noqa: E402
+from court.consensus_court import (  # noqa: E402
     Evidence,
     EvidenceScorer,
 )
-from app.core.virtual_lab.rubric_engine import AsymmetricRubric  # noqa: E402
+from court.rubric_engine import AsymmetricRubric  # noqa: E402
 from tests.ddb.l4_generator import (  # noqa: E402
     CATEGORY_GOLD,
     L4_DEFAULT_ROUNDS,
@@ -186,7 +185,7 @@ class TestL4GenerationIntegrity:
         """SAME_OBJECT_POOL 专名切面存活自检等价验证：每个专名
         在全部模板完整语料上均使词对存活（模块加载即检查等价复算）。"""
         from tests.ddb.l4_generator import _full_aspect_hit, _spec_of, TEMPLATES
-        from app.core.virtual_lab.rubric_engine import Aspect
+        from court.rubric_engine import Aspect
         for obj_word in SAME_OBJECT_POOL:
             for topic, side_a, side_b, pair in TEMPLATES:
                 spec = _spec_of(pair)
@@ -204,7 +203,7 @@ class TestL4GenerationIntegrity:
 
     def test_l4_008_unknown_object_pool_zero_signal(self):
         """UNKNOWN_OBJECT_POOL 专名必须零词典信号（门禁零信号前提）。"""
-        from app.core.virtual_lab.rubric_engine import ObjectExtractor
+        from court.rubric_engine import ObjectExtractor
         extractor = ObjectExtractor()
         offenders = []
         for token in UNKNOWN_OBJECT_POOL:

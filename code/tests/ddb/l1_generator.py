@@ -42,7 +42,7 @@ schema（案例 dict，见 DdbCase.to_dict）：
 
 一致性约束（与源码对齐，严禁修改核心模块）：
     - 关键词对唯一权威来源：
-      app.core.virtual_lab.rubric_engine.AsymmetricRubric.CONTRADICTION_KEYWORD_PAIRS
+      court.rubric_engine.AsymmetricRubric.CONTRADICTION_KEYWORD_PAIRS
       （源码当前仅 8 对，正好覆盖本基准 8 个类别）
     - 形式缺陷必须命中 consensus_court.RuleEngine.screen() 的有罪推定判定：
       1) 内容为空或 strip 后长度 < 10        → "证据内容过短"
@@ -72,10 +72,9 @@ if _BACKEND_ROOT not in sys.path:
 
 # app.config 对以下两项做非空强校验（fail-closed），本模块仅使用纯内存的
 # rubric 常量，占位值不会触达任何真实服务；setdefault 不覆盖已有真实配置。
-os.environ.setdefault("SCIMINER_API_KEY", "ddb-pilot-placeholder")
 os.environ.setdefault("DB_PASSWORD", "ddb-pilot-placeholder")
 
-from app.core.virtual_lab.rubric_engine import AsymmetricRubric
+from court.rubric_engine import AsymmetricRubric
 
 # ============================================================================
 # 常量与词表（与 consensus_court / rubric_engine 源码严格对齐）

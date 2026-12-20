@@ -27,7 +27,7 @@ H2a pilot 实验 —— 非对称举证（ABP）vs 有罪推定（Guilty-Presump
 依赖说明：
     AsymmetricRubric / RuleEngine / EvidenceScorer 均为纯内存对象（构造无
     DB 依赖），本实验不创建任何数据库 Session、不使用 conftest 的 DB fixture。
-    导入 app 包要求环境变量 SCIMINER_API_KEY / DB_PASSWORD 非空
+    导入 app 包要求环境变量 DB_PASSWORD 非空
     （app/config.py 的 fail-closed 校验），本文件在导入 app 前用
     os.environ.setdefault 注入测试占位值——与 conftest 对
     TEST_ADMIN_PASSWORD 的处理模式一致，不会覆盖真实环境已有配置。
@@ -51,15 +51,14 @@ if str(_BACKEND_ROOT) not in sys.path:
 
 # app.config 对以下两项做非空强校验（fail-closed），pilot 仅用纯内存组件，
 # 占位值不会触达任何真实服务；setdefault 保证不覆盖调用方已有的真实配置。
-os.environ.setdefault("SCIMINER_API_KEY", "ddb-pilot-placeholder")
 os.environ.setdefault("DB_PASSWORD", "ddb-pilot-placeholder")
 
-from app.core.virtual_lab.consensus_court import (  # noqa: E402
+from court.consensus_court import (  # noqa: E402
     Evidence,
     EvidenceScorer,
     RuleEngine,
 )
-from app.core.virtual_lab.rubric_engine import AsymmetricRubric  # noqa: E402
+from court.rubric_engine import AsymmetricRubric  # noqa: E402
 from tests.ddb.l1_generator import DdbL1Generator, generate  # noqa: E402
 
 #: pilot 默认随机种子（与生成器默认一致，写入报告保证可复现）

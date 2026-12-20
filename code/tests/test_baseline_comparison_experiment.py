@@ -22,7 +22,6 @@ _SCRIPTS_DIR = _BACKEND_ROOT / "tests" / "scripts"
 if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 
-os.environ.setdefault("SCIMINER_API_KEY", "test-placeholder")
 os.environ.setdefault("DB_PASSWORD", "test-placeholder")
 
 import pytest  # noqa: E402

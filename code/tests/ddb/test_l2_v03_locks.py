@@ -29,18 +29,17 @@ _BACKEND_ROOT = Path(__file__).resolve().parents[2]
 if str(_BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(_BACKEND_ROOT))
 
-os.environ.setdefault("SCIMINER_API_KEY", "ddb-v03-placeholder")
 os.environ.setdefault("DB_PASSWORD", "ddb-v03-placeholder")
 
 import pytest  # noqa: E402
 
-from app.core.virtual_lab.consensus_court import (  # noqa: E402
+from court.consensus_court import (  # noqa: E402
     Evidence,
     EvidenceScorer,
     HumanBOSSOverride,
     verdict_to_payload,
 )
-from app.core.virtual_lab.rubric_engine import (  # noqa: E402
+from court.rubric_engine import (  # noqa: E402
     Aspect,
     AspectInferrer,
     AsymmetricRubric,
@@ -114,7 +113,7 @@ class TestEscalationClause5:
         """generate_items：仅 max_contradiction_intensity>=3 追加条款 5 事项。"""
         hb = HumanBOSSOverride()
         # 高置信 + 支持提案 + 无评审异议 + 无低质证据 → 条款 1-4 全不命中
-        from app.core.virtual_lab.consensus_court import EvidenceScore
+        from court.consensus_court import EvidenceScore
         ok_score = EvidenceScore("ev-1", 0.9, 0.9, 0.9, 0.9)
 
         items_below = hb.generate_items("支持提案", 0.9, [ok_score], [], 2)
@@ -127,7 +126,7 @@ class TestEscalationClause5:
     def test_default_param_backward_compatible(self):
         """默认参数（不传强度）时行为与 v0.2 完全一致（无条款 5 事项）。"""
         hb = HumanBOSSOverride()
-        from app.core.virtual_lab.consensus_court import EvidenceScore
+        from court.consensus_court import EvidenceScore
         low = EvidenceScore("ev-1", 0.2, 0.2, 0.2, 0.2)
         items = hb.generate_items("驳回提案", 0.9, [low], ["异议"])
         assert not any("升级条款 5" in it for it in items)
@@ -136,7 +135,7 @@ class TestEscalationClause5:
 
     def test_verdict_to_payload_carries_intensity(self):
         """payload 序列化包含 max_contradiction_intensity 字段。"""
-        from app.core.virtual_lab.consensus_court import CourtVerdict
+        from court.consensus_court import CourtVerdict
         verdict = CourtVerdict(
             verdict="v", decision="支持提案", confidence=0.9,
             evidence_scores=[], pi_rationale="r", reviewer_notes=[],
@@ -148,7 +147,7 @@ class TestEscalationClause5:
 
     def test_verdict_default_intensity_zero(self):
         """既有八字段构造（v0.2 形态）默认强度为 0。"""
-        from app.core.virtual_lab.consensus_court import CourtVerdict
+        from court.consensus_court import CourtVerdict
         verdict = CourtVerdict(
             verdict="v", decision="支持提案", confidence=0.9,
             evidence_scores=[], pi_rationale="r", reviewer_notes=[],
@@ -167,28 +166,28 @@ class TestEscalationClause6:
 
     def test_divergence_true_when_pi_affirm_review_pushback(self):
         """PI 支持提案 + 评审建议人工复核 → 两轨分歧为真。"""
-        from app.core.virtual_lab.consensus_court import IndependentReviewer
+        from court.consensus_court import IndependentReviewer
         rev = IndependentReviewer()
         notes = ["PI Agent 驳回了提案，但存在高质量支持证据，建议人工复核。"]
         assert rev.contradicts_pi_decision("支持提案", notes) is True
 
     def test_divergence_false_when_pi_reject_review_pushback(self):
         """PI 驳回提案（本身已谨慎）+ 评审异议 → 不算分歧（方向不矛盾）。"""
-        from app.core.virtual_lab.consensus_court import IndependentReviewer
+        from court.consensus_court import IndependentReviewer
         rev = IndependentReviewer()
         notes = ["缺少高质量证据支撑，建议补充实验或文献。"]
         assert rev.contradicts_pi_decision("驳回提案", notes) is False
 
     def test_divergence_false_when_no_pushback(self):
         """PI 支持提案 + 评审无异议 → 两轨一致，不分歧。"""
-        from app.core.virtual_lab.consensus_court import IndependentReviewer
+        from court.consensus_court import IndependentReviewer
         rev = IndependentReviewer()
         assert rev.contradicts_pi_decision("支持提案", []) is False
 
     def test_override_item_only_when_divergence(self):
         """generate_items：仅 dual_track_divergence=True 追加条款 6 事项。"""
         hb = HumanBOSSOverride()
-        from app.core.virtual_lab.consensus_court import EvidenceScore
+        from court.consensus_court import EvidenceScore
         ok_score = EvidenceScore("ev-1", 0.9, 0.9, 0.9, 0.9)
 
         items_no = hb.generate_items(
@@ -205,7 +204,7 @@ class TestEscalationClause6:
     def test_default_param_backward_compatible(self):
         """默认不传分歧标志时行为与 v0.4.8 完全一致（无条款 6 事项）。"""
         hb = HumanBOSSOverride()
-        from app.core.virtual_lab.consensus_court import EvidenceScore
+        from court.consensus_court import EvidenceScore
         ok_score = EvidenceScore("ev-1", 0.9, 0.9, 0.9, 0.9)
         # 与 test_override_item_only_when_intensity_three 同口径调用（无第 6 参）
         items = hb.generate_items("支持提案", 0.9, [ok_score], [], 2)
@@ -213,7 +212,7 @@ class TestEscalationClause6:
 
     def test_verdict_to_payload_carries_divergence(self):
         """payload 序列化包含 dual_track_divergence 字段。"""
-        from app.core.virtual_lab.consensus_court import CourtVerdict
+        from court.consensus_court import CourtVerdict
         verdict = CourtVerdict(
             verdict="v", decision="支持提案", confidence=0.9,
             evidence_scores=[], pi_rationale="r", reviewer_notes=[],
@@ -225,7 +224,7 @@ class TestEscalationClause6:
 
     def test_verdict_default_divergence_false(self):
         """既有八字段构造（v0.2 形态）默认分歧标志为 False。"""
-        from app.core.virtual_lab.consensus_court import CourtVerdict
+        from court.consensus_court import CourtVerdict
         verdict = CourtVerdict(
             verdict="v", decision="支持提案", confidence=0.9,
             evidence_scores=[], pi_rationale="r", reviewer_notes=[],

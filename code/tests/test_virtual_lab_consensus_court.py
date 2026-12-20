@@ -6,7 +6,7 @@ ConsensusCourt 单元测试
 from datetime import datetime, timedelta
 
 
-from app.core.virtual_lab.consensus_court import (
+from court.consensus_court import (
     ConsensusCourt,
     Evidence,
     EvidenceScorer,

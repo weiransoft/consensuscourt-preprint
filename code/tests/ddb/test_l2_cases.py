@@ -38,15 +38,14 @@ _SCRIPTS_DIR = _BACKEND_ROOT / "tests" / "scripts"
 if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 
-os.environ.setdefault("SCIMINER_API_KEY", "ddb-l2-placeholder")
 os.environ.setdefault("DB_PASSWORD", "ddb-l2-placeholder")
 
-from app.core.virtual_lab.consensus_court import (  # noqa: E402
+from court.consensus_court import (  # noqa: E402
     Evidence,
     EvidenceScorer,
     RuleEngine,
 )
-from app.core.virtual_lab.rubric_engine import AsymmetricRubric  # noqa: E402
+from court.rubric_engine import AsymmetricRubric  # noqa: E402
 from tests.ddb.l2_cases import (  # noqa: E402
     CITATION_VERIFIED_AT,
     L2_CASES,

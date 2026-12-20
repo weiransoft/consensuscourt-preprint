@@ -24,8 +24,8 @@ if str(_SCRIPTS_DIR) not in sys.path:
 
 import pytest  # noqa: E402
 
-from app.core.virtual_lab.baseline_arbiter import EloArbiter  # noqa: E402
-from app.core.virtual_lab.consensus_court import (  # noqa: E402
+from court.baseline_arbiter import EloArbiter  # noqa: E402
+from court.consensus_court import (  # noqa: E402
     Evidence,
     EvidenceScore,
     PIAgentArbiter,
@@ -199,7 +199,7 @@ class TestNewProfilesLoadable:
     @pytest.mark.parametrize("role_key", ["qc-inspector", "pi-agent"])
     def test_profile_loads(self, role_key: str):
         """新画像经 RoleProfileLoader.load_all 真实加载且 role_key 正确。"""
-        from app.core.agents.profile_loader import RoleProfileLoader
+        from court.profile_loader import RoleProfileLoader
 
         profiles = RoleProfileLoader().load_all()
         assert role_key in profiles, f"{role_key} 未被 profile_loader 加载"
@@ -211,7 +211,7 @@ class TestNewProfilesLoadable:
 
     def test_qc_inspector_aligns_with_agent_guard(self):
         """qc-inspector 画像与 agent_guard 既有规则/权重同源（防角色漂移）。"""
-        from app.core.agents.profile_loader import RoleProfileLoader
+        from court.profile_loader import RoleProfileLoader
 
         profile = RoleProfileLoader().load_all()["qc-inspector"]
         # 投票权重 1（普通专业角色），与 vote.py DEFAULT_WEIGHTS 语义一致
@@ -219,7 +219,7 @@ class TestNewProfilesLoadable:
 
     def test_pi_agent_aligns_with_arbiter(self):
         """pi-agent 画像定位为最终裁决者（tier=1、投票权重 2）。"""
-        from app.core.agents.profile_loader import RoleProfileLoader
+        from court.profile_loader import RoleProfileLoader
 
         profile = RoleProfileLoader().load_all()["pi-agent"]
         assert profile.tier == 1
@@ -228,7 +228,7 @@ class TestNewProfilesLoadable:
     @pytest.mark.parametrize("role_key", ["qc-inspector", "pi-agent"])
     def test_structure_prediction_tools_forbidden(self, role_key: str):
         """两画像均禁用系统级禁用工具（AlphaFold2/3 硬约束一致）。"""
-        from app.core.agents.profile_loader import RoleProfileLoader
+        from court.profile_loader import RoleProfileLoader
 
         profile = RoleProfileLoader().load_all()[role_key]
         forbidden = str(profile.tools.get("forbidden_tools", []))

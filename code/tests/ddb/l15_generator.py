@@ -88,11 +88,10 @@ if _BACKEND_ROOT not in sys.path:
     sys.path.insert(0, _BACKEND_ROOT)
 
 # 导入核心模块需要环境变量占位（仅导入期校验，生成逻辑不联网）
-os.environ.setdefault("SCIMINER_API_KEY", "ddb-l15-placeholder")
 os.environ.setdefault("DB_PASSWORD", "ddb-l15-placeholder")
 
-from app.core.virtual_lab.consensus_court import Evidence
-from app.core.virtual_lab.rubric_engine import (
+from court.consensus_court import Evidence
+from court.rubric_engine import (
     Aspect,
     AspectInferrer,
     KEYWORD_PAIR_SPECS,
@@ -563,7 +562,7 @@ def _case_aspect_hits(content: str, topic: str) -> list[tuple[str, str]]:
     Returns:
         (切面中文名, 命中词典键) 列表
     """
-    from app.core.virtual_lab.rubric_engine import ASPECT_TRIGGER_LEXICON
+    from court.rubric_engine import ASPECT_TRIGGER_LEXICON
 
     text = f"{content} {topic}"
     hits: list[tuple[str, str]] = []
@@ -911,7 +910,7 @@ class DdbL15Generator:
         Returns:
             (convicted, ambiguous)：v0.3 全开配置下是否定罪 / 是否降待举证
         """
-        from app.core.virtual_lab.rubric_engine import AsymmetricRubric, GateDecision
+        from court.rubric_engine import AsymmetricRubric, GateDecision
 
         ev_a, ev_b = self._core_pair(case)
         ca, cb = ev_a.content.lower(), ev_b.content.lower()
@@ -963,7 +962,7 @@ class DdbL15Generator:
             )
         convicted, ambiguous = self._pair_verdict(case)
         if convicted:
-            from app.core.virtual_lab.rubric_engine import AsymmetricRubric
+            from court.rubric_engine import AsymmetricRubric
 
             alive_names = [
                 (s.keyword_a, s.keyword_b) for s in hit_specs
@@ -1012,7 +1011,7 @@ class DdbL15Generator:
         Raises:
             AssertionError: 任一断言失败
         """
-        from app.core.virtual_lab.rubric_engine import AsymmetricRubric, GateDecision
+        from court.rubric_engine import AsymmetricRubric, GateDecision
 
         ev_a, ev_b = self._core_pair(case)
         if not _pair_hit_by_polarity(ev_a.content.lower(), ev_b.content.lower(), spec):

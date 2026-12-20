@@ -21,13 +21,12 @@ from pathlib import Path
 _BACKEND_ROOT = Path(__file__).resolve().parents[1]
 if str(_BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(_BACKEND_ROOT))
-os.environ.setdefault("SCIMINER_API_KEY", "v03-unit-placeholder")
 os.environ.setdefault("DB_PASSWORD", "v03-unit-placeholder")
 
 import pytest  # noqa: E402
 
-from app.core.virtual_lab.consensus_court import Evidence, EvidenceScore  # noqa: E402
-from app.core.virtual_lab.rubric_engine import (  # noqa: E402
+from court.consensus_court import Evidence, EvidenceScore  # noqa: E402
+from court.rubric_engine import (  # noqa: E402
     Aspect,
     AspectInferrer,
     AsymmetricRubric,
@@ -303,7 +302,7 @@ class TestValidityGate:
                 self._p = phenomenon
 
             def extract(self, ev, topic=""):
-                from app.core.virtual_lab.rubric_engine import ScientificObject
+                from court.rubric_engine import ScientificObject
                 hosts = {"旁观者效应": "DXd", "耐药机制": "KRAS"}
                 return [
                     ScientificObject("PHENOMENON", self._p, self._p),
@@ -372,14 +371,14 @@ class TestGradeIntensity:
 
     def test_source_gap_bonus(self):
         """来源可信度差 |Δ| ≥ 0.30 → +1（pubmed 0.9 vs llm 0.5）。"""
-        from app.core.virtual_lab.rubric_engine import GateResult
+        from court.rubric_engine import GateResult
         spec = _spec("激活", "抑制")
         gate_same = GateResult(decision=GateDecision.UNKNOWN)
         assert _grade_intensity(spec, "pubmed", "llm", gate_same) == 3
 
     def test_same_object_evidence_boost(self):
         """SAME_OBJECT 佐证把方向基线 2 提到 3（同一对象上的方向对立）。"""
-        from app.core.virtual_lab.rubric_engine import GateResult
+        from court.rubric_engine import GateResult
         spec = _spec("上调", "下调")
         gate = GateResult(decision=GateDecision.SAME_OBJECT)
         assert _grade_intensity(spec, "chembl", "chembl", gate) == 3
@@ -388,7 +387,7 @@ class TestGradeIntensity:
         """多重加成叠乘时截断在 [1, 3]（degree+来源差=2，不越界）。"""
         spec = _spec("有效", "无效", polarity=POLARITY_DEGREE)
         # degree(1) + 来源差(+1) = 2；degree 基线不享受 SAME 加成
-        from app.core.virtual_lab.rubric_engine import GateResult
+        from court.rubric_engine import GateResult
         gate = GateResult(decision=GateDecision.SAME_OBJECT)
         assert _grade_intensity(spec, "pubmed", "unknown", gate) == 2
 
@@ -439,7 +438,7 @@ class TestSwitchDifferential:
 
     def test_intensity_off_classic_desc_and_constant_two(self):
         """intensity 关闭：intensity 恒 2、desc 逐字等于 v0.2 经典模板。"""
-        from app.core.virtual_lab.rubric_engine import CLASSIC_DESC_TEMPLATE
+        from court.rubric_engine import CLASSIC_DESC_TEMPLATE
         ev_a = _ev("ev-a", "该药物临床有效", source="pubmed")
         ev_b = _ev("ev-b", "该药物临床无效", source="agent_opinion")
         scores = [_score("ev-a"), _score("ev-b")]
@@ -507,7 +506,7 @@ class TestHardConstraintScan:
 
     def test_u6_1_scan_hit_alphafold2(self):
         """"AlphaFold2" 命中模式 1（alphafold2），排除词阻止模式 2（af2）重复命中。"""
-        from app.core.virtual_lab.rubric_engine import _scan_hard_constraints
+        from court.rubric_engine import _scan_hard_constraints
         hits = _scan_hard_constraints("该研究使用了 AlphaFold2 进行结构预测")
         assert len(hits) == 1
         assert hits[0][1] == "structure-tool-ban"
@@ -515,14 +514,14 @@ class TestHardConstraintScan:
 
     def test_u6_1_scan_hit_af2_token(self):
         """独立 "AF2" token（非 AlphaFold2 全拼）命中模式 2。"""
-        from app.core.virtual_lab.rubric_engine import _scan_hard_constraints
+        from court.rubric_engine import _scan_hard_constraints
         hits = _scan_hard_constraints("我们复现了 AF2 的基准结果")
         assert len(hits) == 1
         assert hits[0][0] == "af2"
 
     def test_u6_1_scan_hit_alphafold3(self):
         """v0.4.8：AlphaFold3 引用触发（双禁）——命中 alphafold3，排除词阻止 af3 重复。"""
-        from app.core.virtual_lab.rubric_engine import _scan_hard_constraints
+        from court.rubric_engine import _scan_hard_constraints
         hits = _scan_hard_constraints("该模型基于 AlphaFold3 进行预测")
         assert len(hits) == 1
         assert hits[0][1] == "structure-tool-ban"
@@ -530,14 +529,14 @@ class TestHardConstraintScan:
 
     def test_u6_1_scan_hit_af3_token(self):
         """独立 "AF3" token 命中模式 4（v0.4.8 双禁）。"""
-        from app.core.virtual_lab.rubric_engine import _scan_hard_constraints
+        from court.rubric_engine import _scan_hard_constraints
         hits = _scan_hard_constraints("我们复现了 AF3 的基准结果")
         assert len(hits) == 1
         assert hits[0][0] == "af3"
 
     def test_u6_1_scan_miss_no_reference(self):
         """无硬约束引用的文本不产生命中。"""
-        from app.core.virtual_lab.rubric_engine import _scan_hard_constraints
+        from court.rubric_engine import _scan_hard_constraints
         hits = _scan_hard_constraints("该候选分子的合成收率较高")
         assert hits == []
 

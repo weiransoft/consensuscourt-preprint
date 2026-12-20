@@ -1,0 +1,45 @@
+# ConsensusCourt 论文复现包 Python 锁定依赖
+#
+# 生成方式：在全新 Python 3.11 venv 中安装论文链直接依赖后执行 freeze：
+#   uv venv --python 3.11 .venv
+#   uv pip install --python .venv/bin/python -r requirements-release.txt
+#
+# 直接依赖（论文代码显式 import / pytest 插件）：
+#   SQLAlchemy==2.0.36
+#   PyYAML==6.0.3
+#   httpx==0.28.1
+#   openai==1.59.6
+#   python-dotenv==1.0.1
+#   numpy==1.26.4
+#   pytest==9.0.3
+#   pytest-asyncio==1.4.0
+#
+# 下列完整 freeze 包含上述直接依赖的传递依赖；不包含 FastAPI、Celery、
+# PyMySQL、Docker、OmniPath、RDKit 等完整平台重链。
+
+annotated-types==0.8.0
+anyio==4.16.0
+certifi==2026.11.20
+distro==1.9.0
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.28.1
+idna==3.22
+iniconfig==2.3.1
+jiter==0.21.0
+numpy==1.26.4
+openai==1.59.6
+packaging==26.4
+pluggy==1.7.0
+pydantic==2.14.4
+pydantic-core==2.50.5
+pygments==2.21.0
+pytest==9.0.3
+pytest-asyncio==1.4.0
+python-dotenv==1.0.1
+PyYAML==6.0.3
+sniffio==1.3.1
+SQLAlchemy==2.0.36
+tqdm==4.70.2
+typing-extensions==4.16.0
+typing-inspection==0.4.5
