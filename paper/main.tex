@@ -1,10 +1,12 @@
 % =========================================================================
 % ConsensusCourt — arXiv preprint
 % All quantitative claims in this manuscript are taken verbatim from the
-% deterministic experiment reports in backend/tests/ddb/*.json of the
-% accompanying repository. The mapping from every table/figure to its
-% source report is documented in paper/DATA_PROVENANCE.md.
-% Compile: pdflatex main && bibtex main && pdflatex main && pdflatex main
+% deterministic experiment reports in code/tests/ddb/*.json of the
+% accompanying standalone repository. The mapping from every table/figure
+% to its source report is documented in paper/DATA_PROVENANCE.md.
+% Compile: tectonic main.tex (or the classic
+%          pdflatex main && bibtex main && pdflatex main && pdflatex main;
+%          a frozen main.bbl is tracked for offline builds).
 % =========================================================================
 \documentclass[11pt]{article}
 
@@ -42,12 +44,14 @@ in Multi-Agent Research Pipelines}
 \author{Wei Wang\thanks{AI Senior Engineer, Shanghai Hongene Biologics Tech Co., Ltd.
 He currently leads AI architecture and applied R\&D at a leading biopharmaceutical
 company, focusing on multi-agent AI applications in biomedical R\&D.
-Correspondence: \texttt{wangwei8@hongene.com}. The accompanying self-contained
-archive ships the complete runnable \texttt{backend/} tree (real application
-modules, benchmark generators, tests, experiment scripts, and machine-readable
-data; no mock or stub implementations): \texttt{backend/tests/ddb/} holds the
-datasets and reports, and \texttt{backend/tests/scripts/} holds the deterministic
-experiment pipelines and the one-command regression entry point.}}
+Correspondence: \texttt{wangwei8@hongene.com}. The accompanying standalone
+repository ships the complete runnable \texttt{code/} tree alongside the
+manuscript sources under \texttt{paper/} (real application modules, benchmark
+generators, tests, experiment scripts, and machine-readable data; no mock or
+stub business-logic implementations): \texttt{code/tests/ddb/} holds the
+datasets and frozen reports, and \texttt{code/tests/scripts/} holds the
+deterministic experiment pipelines and the one-command regression entry
+point.}}
 \date{December 20, 2026}
 
 \begin{document}
@@ -1246,33 +1250,41 @@ invariance; bit-exact double-run; cache effect); role calibration
 % -------------------------------------------------------------------------
 \section{Reproducibility}\label{app:repro}
 
-\paragraph{Quick start (self-contained archive).}
-From the archive root (the directory containing \texttt{backend/}), a clean
-Python~3.11 virtual environment reproduces the entire zero-LLM regression:
+\paragraph{Quick start (self-contained standalone repository).}
+From the repository root (the directory containing \texttt{code/} and
+\texttt{paper/}), a clean Python~3.11 virtual environment created under
+\texttt{code/} reproduces the entire zero-LLM regression:
 \begin{quote}\small
-\texttt{python3.11 -m venv .venv \&\& source .venv/bin/activate}\\
-\texttt{pip install -r backend/requirements-release.txt}\\
-\texttt{bash backend/tests/scripts/run\_v03\_regression.sh}
+\texttt{cd code \&\& python3.11 -m venv .venv \&\& source .venv/bin/activate}\\
+\texttt{pip install -r requirements-release.txt}\\
+\texttt{bash tests/scripts/run\_v03\_regression.sh}
 \end{quote}
+Equivalently, without changing directory, run
+\texttt{bash code/tests/scripts/run\_v03\_regression.sh} from the repository
+root; the entry script detects \texttt{code/court/} and locks \texttt{code/} as
+its project root.
 The entry script auto-detects an activated virtual environment (an explicit
 interpreter can be forced with \texttt{CC\_PYTHON=/path/to/python}). It runs
-\textbf{20 pytest modules} (the 14-module v0.3 suite and 6 legacy
+\textbf{19 pytest modules} (the 14-module v0.3 suite and 5 pre-existing
 zero-regression modules) followed by the \textbf{8 deterministic experiment
 pipelines}, and exits non-zero if any pre-registered red line fails. No MySQL,
 Redis, or network connection is required: database-backed tests run on in-memory
 SQLite, and non-secret local test defaults are bootstrapped in
-\texttt{backend/tests/conftest.py} (real environment variables, if provided,
-take precedence). In total the archive ships \textbf{22 pytest modules} (the
-extra two cover the optional LLM ablations) and \textbf{10
-\texttt{run\_*.py} entry points} (8 zero-LLM pipelines plus 2 hosted-LLM
-ablations); the curated root \texttt{reports/} directory mirrors the 11
-JSON reports cited in the tables, while authoritative regenerated artifacts are
-written to \texttt{backend/tests/ddb/} (19 JSON and 4 JSONL files, including the
-four generator-locked case datasets and raw LLM response logs).
+\texttt{code/tests/conftest.py} (real environment variables, if provided,
+take precedence). In total the standalone package ships \textbf{24 pytest
+modules}: the 19 invoked by this regression plus five offline modules covering
+the optional hosted-LLM ablations, multi-backend support, and the cross-model
+summary. It also ships \textbf{12 \texttt{run\_*.py} entry points} (the 8
+zero-LLM pipelines above plus four LLM-side experiment and cross-model summary
+runners); the machine-readable reports backing the tables are frozen in, and
+regenerated artifacts are written to, \texttt{code/tests/ddb/} (18 JSON and 4
+JSONL files, including the four generator-locked case datasets and raw LLM
+response logs).
 
 All experiments run from a single regression entry point, the bash script
-\texttt{backend/tests/scripts/} \linebreak
-\texttt{run\_v03\_regression.sh}, with
+\texttt{code/tests/scripts/} \linebreak
+\texttt{run\_v03\_regression.sh} (equivalently
+\texttt{tests/scripts/run\_v03\_regression.sh} after \texttt{cd code}), with
 deterministic seed 42 and no network or LLM calls (the network-failure
 experiment's failures are injected at the transport layer). The two
 LLM-side ablations of \S\ref{sec:llmablation} run outside this regression
@@ -1298,7 +1310,7 @@ Decomposition & \texttt{run\_advantage\_decomposition.py} &
 Role calibration & \texttt{run\_role\_weight\_calibration.py} & \texttt{role\_weight\_calibration.json} \\
 Network failure & \texttt{run\_network\_failure\_experiment.py} & \texttt{network\_failure\_report.json} \\
 Case studies & \texttt{run\_case\_study.py} & \texttt{case\_study\_report.json} \\
-H2a pilot & \texttt{pilot scripts (tests/ddb)} & \texttt{pilot\_h2a\_report.json} \\
+H2a pilot & \texttt{pilot scripts (code/tests/ddb)} & \texttt{pilot\_h2a\_report.json} \\
 LLM arbiter ablation & \texttt{run\_llm\_arbiter\_experiment.py} & \texttt{llm\_arbiter\_report.json} \\
 LLM debate (protocol-level) & \texttt{run\_llm\_debate\_experiment.py} & \texttt{llm\_debate\_report.json} \\
 \bottomrule
@@ -1309,7 +1321,7 @@ The last two rows require network access to a hosted LLM (config via
 \texttt{LLM\_EXPERIMENT\_*} environment variables; model \texttt{qwen-flash},
 temperature 0) and are excluded from the zero-LLM regression.
 
-\Ddb{} layer files: \texttt{tests/ddb/\{l1,l15,l2,l4\}\_cases.json}, each
+\Ddb{} layer files: \texttt{code/tests/ddb/\{l1,l15,l2,l4\}\_cases.json}, each
 locked to its generator by deep-equality consistency tests.
 
 \end{document}

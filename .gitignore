@@ -45,3 +45,12 @@ env/
 /paper/PREPRINT_PREVIEW.md
 /paper/COVER_LETTER_*.md
 /paper/SUBMISSION_CHECKLIST.md
+
+# LaTeX 编译中间产物（保留已跟踪的 paper/main.bbl 与最终 PDF）
+paper/*.aux
+paper/*.blg
+paper/*.out
+paper/*.toc
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
