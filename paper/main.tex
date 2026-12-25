@@ -22,6 +22,8 @@
 \usepackage{xcolor}
 \usepackage{enumitem}
 \usepackage{microtype}
+% AIJ (Elsevier) initial-submission technical check: continuous line numbers.
+\usepackage{lineno}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}{Lemma}
@@ -52,68 +54,73 @@ stub business-logic implementations): \texttt{code/tests/ddb/} holds the
 datasets and frozen reports, and \texttt{code/tests/scripts/} holds the
 deterministic experiment pipelines and the one-command regression entry
 point.}}
-\date{December 20, 2026}
+\date{December 25, 2026}
 
 \begin{document}
 \maketitle
+% Continuous line numbering starts after the title page block.
+\linenumbers
 
 % -------------------------------------------------------------------------
 \begin{abstract}
-Multi-agent LLM research pipelines generate streams of evidence that
-frequently conflict: retrieved literature, computational results, and agent
-opinions often disagree. Existing aggregation strategies (majority vote,
-Elo tournaments, single-judge selection) either ignore conflicts entirely or
-resolve them by rhetorical weight, and both are vulnerable to two
-under-addressed failure modes: false convictions of well-formed claims built
-on low-quality evidence, and infrastructure failures (citation-verification
-network outages) that silently pollute scientific verdicts. We present
-\court{}, an arbitration framework that borrows its procedural guarantees
-from the courtroom rather than from voting theory. Every claim is presumed
-innocent until a detected \emph{contradiction pair} convicts it (an
-asymmetric burden of proof, ABP); evidence is weighted by an explicit
-source-pedigree, recency, and relevance scorer whose confidence channel is
-structurally decoupled from conviction; and an escalation layer routes
-uncertain or unadjudicable cases to human review instead of guessing. We
-report three results. (i)~A counting law calibrates the court's advantage
-over guilty-presumption screening: the log-log slope of false pairs against
-pairwise opportunities is $0.942$ (expected $1.0$), and the
-advantage-ratio slope is $-0.857$ (expected $-1.0$). (ii)~In a controlled
-network-failure experiment, a three-state citation-verification policy
-holds the clean-claim false-positive rate at $0$ under failure rates up to
-$100\%$, while the common two-state policy convicts up to $100\%$ of
-innocent claims; the two arms differ only in the failure-mapping policy
-over an otherwise identical verification stack. (iii)~A
-conviction--confidence decoupling invariant is preserved under every
-scorer ablation. On the author-built synthetic layer of our
-four-layer 954-case benchmark (\ddb{}; evaluation at regression scale,
-\S8), the full court reaches $\mathrm{recall}=1.0$ with $\mathrm{FPR}=0.0$
-while majority vote, Elo calibration, and single-judge baselines fail on at
-least one side of the Pareto frontier at every threshold setting we scan. A
-per-case advantage decomposition identity holds exactly by construction,
-its empirical content carried by a pure layer attribution (residual $=0$
-on 148 negative-basis cases), and verdicts are order-invariant over
-1{,}000 evidence permutations. The main benchmark and every red-line
-experiment are deterministic and zero-LLM; two registered LLM-side ablations
-(an LLM arbiter replacing the rule-based PI arbiter, and a PROClaim/DebateCV-style
-prosecution--skeptic--judge LLM debate protocol) are executed against a
-hosted LLM and reported in \S\ref{sec:llmablation}. All deterministic
-pipelines are guarded by pre-registered red-line assertions wired into a
-regression suite.
+Heterogeneous evidence---retrieved literature, computations, structured
+records, and agent opinions---frequently conflicts in multi-agent AI
+pipelines, and its aggregation rule is part of the system's assurance
+machinery. Majority vote, Elo tournaments, and single judges ignore conflict
+structure or resolve it rhetorically, and remain vulnerable to false
+conviction of well-formed low-quality-evidence claims and to infrastructure
+failures that silently pollute verdicts. We present \court{}, a procedural
+arbitration framework of domain-neutral primitives instantiated on
+scientific research pipelines. Claims are presumed innocent until a detected
+\emph{contradiction pair} convicts them (an asymmetric burden of proof); a
+pedigree--recency--relevance scorer supplies confidence structurally
+decoupled from conviction; a three-state verification policy excludes
+infrastructure failures from the conviction channel; and uncertain cases
+escalate to human review. Three results do not depend on benchmark
+authorship. (i)~A counting law calibrates the advantage over
+guilty-presumption screening (slopes $0.942$ and $-0.857$ vs.\ expected
+$1.0$ and $-1.0$). (ii)~In a single-variable failure-injection experiment,
+the three-state policy keeps clean-claim FPR at $0$ under failure rates up
+to $100\%$, versus up to $100\%$ convictions under the two-state policy.
+(iii)~The conviction--confidence decoupling invariant survives every scorer
+ablation. On the author-built synthetic layer of the 954-case \ddb{}
+benchmark (regression scale, \S\ref{sec:limits}), the court reaches
+$\mathrm{recall}=1.0$ with $\mathrm{FPR}=0.0$ where all three baselines fail
+one side of the recall/FPR frontier; a decomposition closes by construction
+(residual $=0$ on 148 cases), and verdicts are invariant over 1{,}000
+permutations. The deterministic zero-LLM core is red-line guarded, with two
+LLM ablations and full machine-readable provenance; cross-domain transfer
+remains future work.
 \end{abstract}
+
+\begin{quote}\small\noindent
+\textbf{Keywords:} Multi-agent systems; evidence aggregation; burden of
+proof; claim verification; failure-aware abstention; deterministic
+evaluation.
+\end{quote}
 
 % -------------------------------------------------------------------------
 \section{Introduction}\label{sec:intro}
 
-LLM-driven research agents now propose, execute, and report on entire
-scientific workflows. In drug-discovery pipelines, a single design decision
-may draw on dozens of evidence items produced by heterogeneous agents:
-literature retrievals (with citations that must resolve), structure-prediction
-outputs, simulation summaries, and free-text agent opinions. When two such
-items disagree—a paper reports that an allosteric inhibitor is effective
-against a resistance mutation, another that monotherapy fails in vivo—the
-pipeline must decide \emph{which claim survives}, and it must do so
-procedurally: retro-justified aggregation (``the loudest evidence wins'') is
-how plausible-but-wrong conclusions propagate.
+LLM-driven agents now propose, execute, and report on entire workflows in
+which a single decision draws on dozens of evidence items produced by
+heterogeneous sources: retrieval modules (with citations that must resolve),
+learned predictors and computational analyses, structured database records,
+and free-text opinions from specialised agents. When two such items
+disagree—one source reports that an intervention is effective against a
+failure mode, another that the same intervention fails under independent
+validation—the pipeline must decide \emph{which claim survives}, and it must
+do so procedurally: retro-justified aggregation (``the loudest evidence
+wins'') is how plausible-but-wrong conclusions propagate. We study this
+arbitration problem in scientific research pipelines, and use drug-discovery
+evidence throughout as a concrete, source-verifiable instantiation: for
+example, a paper reports that an allosteric inhibitor is effective against a
+resistance mutation, while another reports that monotherapy fails in vivo.
+The arbitration problem itself, however, is not specific to drug discovery
+or even to science. It arises whenever multiple AI components with different
+reliability and provenance jointly feed one high-stakes decision, and the
+aggregation rule is therefore part of the system's assurance machinery, not
+a downstream implementation detail.
 
 Two failure modes dominate. First, \textbf{false conviction}: systems that
 pre-screen evidence with a guilty-presumption rule (``any malformed evidence
@@ -193,8 +200,54 @@ a protocol-level LLM-debate verifier on identical evidence pools—measured
 against the frozen court outputs under the same operating points
 (\S\ref{sec:llmablation}).
 
+\textbf{Scope and significance.} We state up front what this paper does and
+does not establish, because that distinction determines its relevance to AI
+beyond the scientific-workflow setting. The four procedural components
+above are domain-neutral structural primitives---aspect-conditioned
+contradiction detection, a burden-of-proof conviction rule, a failure-aware
+verification policy, and explicit human escalation---and can be
+re-instantiated for other multi-agent decision pipelines by replacing the
+source registry, the aspect ontology, and the calibrated role-weight table
+(\S\ref{sec:scorer}, Appendix~\ref{app:roles}). The empirical evidence in
+this paper, however, is concentrated on scientific claims, using a four-layer
+benchmark that is largely author-built and evaluated at regression scale
+(\S\ref{sec:ddb}, \S\ref{sec:limits}). To prevent benchmark construction from
+carrying the paper's general claim, the results we foreground are the three
+that do not depend on benchmark authorship: the calibrated counting law
+(\S\ref{sec:decomp}), the controlled network-failure experiment in which
+only the failure-mapping policy differs between arms
+(\S\ref{sec:network}), and the conviction--confidence decoupling invariant
+preserved under every scorer ablation (\S\ref{sec:scorerabl}). Cross-domain
+instantiations and third-party benchmark cross-validation are designed but
+not yet executed (\S\ref{sec:limits}); we list them as pending work rather
+than anticipating their outcomes. The paper's broad significance claim is
+therefore methodological and structural---conflict aggregation in
+multi-agent AI should be procedural, failure-aware, and auditable, and its
+evaluation should separate benchmark-dependent scores from controlled,
+construction-independent evidence---rather than a claim of demonstrated
+cross-domain deployment.
+
 % -------------------------------------------------------------------------
 \section{Related Work}\label{sec:related}
+
+Two broad threads of recent AI research frame our position. The first is the
+methodological critique of how agent systems are evaluated: leaderboard and
+LLM-judge evaluations can be sensitive to cost, prompting, and annotation
+choices, and deterministic, state-grounded graders with pre-registered
+assertions are increasingly recommended as a corrective
+\citep{kapoor2024agents,chen2026redagentbench,qian2026atomcite}. Our
+red-line-guarded regression suite is one concrete implementation of that
+corrective for an evidence-arbitration pipeline. The second is the shift
+from verifying a single output to aggregating many conflicting sources:
+hallucination detectors and self-verification methods judge one generation,
+whereas deployed multi-agent systems must combine heterogeneous evidence
+streams, and the aggregation rule itself has become an object of study
+\citep{du2023debate,wu2023autogen,hong2023metagpt,chowdhury2026proclaim,he2026debatecv}.
+\court{} sits at the intersection of these threads. It treats aggregation as
+a governed procedure with an explicit burden of proof, an auditable
+conviction structure, failure-aware abstention, and deterministic
+evaluation, rather than as voting or rhetorical adjudication. The paragraphs
+below review the closest lines of work and delimit the differences.
 
 \textbf{Hallucination detection and self-verification.}
 Surveys \citep{ji2023hallucination} catalogue hallucination modes in
@@ -1089,6 +1142,28 @@ not LLM-as-verifier without procedural guardrails; the zero-LLM core
 experiments isolate the envelope's contribution, and the LLM ablations
 quantify what happens when the envelope is removed.
 
+\textbf{Generality beyond scientific claims.} Although the present
+instantiation adjudicates scientific evidence, the court's structural
+primitives do not depend on the scientific domain. Aspect matching and
+object-validity gates operate on a configurable ontology; source pedigree
+and role weights are registry entries rather than hard-coded judgments
+(\S\ref{sec:scorer}, Appendix~\ref{app:roles}); the conviction rule consumes
+only the contradiction-pair structure; and the three-state verifier and
+escalation clauses concern infrastructure uncertainty of the kind any
+API-dependent AI pipeline faces. Re-instantiating the court for another
+multi-agent decision setting---such as verification of agent-produced
+software outputs or policy-analysis claims---therefore requires replacing the
+evidence-source registry, the aspect ontology, and the calibrated weights,
+not redesigning the procedure. We deliberately do \emph{not} claim
+cross-domain empirical validity here: no non-scientific domain has yet been
+evaluated, and the third-party benchmark cross-validation arm
+(\S\ref{sec:limits}) is the designed route to test, rather than assert,
+transfer. The broad claim supported by this paper is consequently structural
+and methodological: conflict aggregation in multi-agent AI should be
+procedural, failure-aware, and auditable, and its evaluation should separate
+benchmark-dependent scores from controlled, construction-independent
+evidence.
+
 % -------------------------------------------------------------------------
 \section{Limitations}\label{sec:limits}
 
@@ -1154,9 +1229,12 @@ group-chat debate) remain upstream and unevaluated here.
 % -------------------------------------------------------------------------
 \section{Conclusion}\label{sec:conclusion}
 
-\court{} reframes evidence aggregation in multi-agent research pipelines as
-procedural arbitration. Claims are presumed innocent; conviction requires a
-detected contradiction pair; confidence is calibrated by evidence scoring;
+When heterogeneous AI agents feed a single high-stakes decision, how their
+conflicting evidence is aggregated is an assurance problem, not merely an
+engineering detail. \court{} reframes this aggregation in multi-agent
+research pipelines as procedural arbitration. Claims are presumed innocent;
+conviction requires a detected contradiction pair; confidence is calibrated
+by evidence scoring;
 cases that cannot be judged escalate to human review; and infrastructure
 failures are kept out of the conviction channel. Three results carry the
 evidential weight and do not depend on benchmark authorship: the counting
@@ -1178,7 +1256,47 @@ pending items above: expansion and expert adjudication of L2, third-party
 benchmark cross-validation and third-party head-to-head verifier
 evaluation, the L3 production layer, the user study, and the LLM-based
 structural role annotation ablation—each is a bounded, scripted increment
-on infrastructure that already exists.
+on infrastructure that already exists. Beyond this scientific-claim
+instantiation, the paper offers the broader AI community a reusable
+procedural template: separate conviction from confidence, keep
+infrastructure failure out of the verdict channel, treat abstention and
+escalation as first-class outputs, and report controlled failure-mode FPR
+curves alongside clean-condition accuracy.
+
+% -------------------------------------------------------------------------
+% Elsevier/AIJ required declarations, placed before the reference list.
+\section*{Declarations}
+
+\subsection*{Declaration of competing interest}
+The author is an employee of Hongene Biotechnology Limited (Shanghai
+Zhaowei Technology Development Co., Ltd.). The author declares no other
+financial or personal relationships that could be construed as influencing
+the work reported in this paper.
+
+\subsection*{CRediT authorship contribution statement}
+\textbf{Wei Wang:} Conceptualization, Methodology, Software, Validation,
+Formal analysis, Investigation, Data curation, Writing -- original draft,
+Writing -- review \& editing, Visualization, and Project administration.
+
+\subsection*{Data and code availability}
+The complete runnable code tree, experiment scripts, and frozen
+machine-readable JSON/JSONL reports underlying every quantitative claim are
+publicly available in the companion repository
+\texttt{github.com/weiransoft/consensuscourt-preprint}:
+\texttt{code/tests/ddb/} holds the datasets and frozen reports, and
+\texttt{code/tests/scripts/} holds the deterministic pipelines and the
+one-command regression entry point. The materials are also available from
+the corresponding author upon reasonable request. The mapping from each
+table and figure to its source report is documented in
+\texttt{paper/DATA\_PROVENANCE.md}.
+
+\subsection*{Declaration of generative AI and AI-assisted technologies in the writing process}
+During the preparation of this manuscript the author used an AI-assisted
+writing system (TRAE) to reorganize and polish selected sections and to
+cross-check the manuscript against the machine-readable experiment reports.
+The author reviewed and edited all assisted content, verified every
+quantitative claim against the underlying reports, and takes full
+responsibility for the content of the published article.
 
 % -------------------------------------------------------------------------
 \bibliographystyle{unsrtnat}

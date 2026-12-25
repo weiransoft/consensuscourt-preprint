@@ -1,0 +1,7 @@
+Highlights
+
+- Procedural burden-of-proof arbitration for conflicting multi-agent AI evidence
+- Three-state verification blocks infrastructure-failure convictions
+- Three-state policy: 0% clean FPR at 100% failures; two-state reaches 100% FPR
+- Conviction and confidence decouple under every scorer ablation
+- Red-line-guarded deterministic suite traces every number to JSON reports

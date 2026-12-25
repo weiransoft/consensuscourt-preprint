@@ -1,0 +1,90 @@
+% =========================================================================
+% Cover letter for submission to Artificial Intelligence (AIJ, Elsevier)
+% Compile: tectonic cover-letter-aij.tex
+% Facts in this letter are intentionally limited to what is verifiable in
+% paper/main.tex and the accompanying source archive.
+% =========================================================================
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.42em}
+\begin{document}
+
+December 25, 2026
+
+\textbf{The Editors-in-Chief}\\
+Artificial Intelligence\\
+ISSN 0004-3702
+
+\vspace{0.2em}
+
+Dear Editors,
+
+We submit our manuscript \emph{``ConsensusCourt: Procedural Evidence
+Arbitration for Scientific Claims in Multi-Agent Research Pipelines''} for
+consideration as a \textbf{regular paper} in \emph{Artificial Intelligence}.
+
+Multi-agent AI systems combine retrieved documents, computed predictions,
+structured records, and agent opinions into decisions whose reliability
+matters. When these sources conflict, the aggregation rule is part of the
+system's assurance machinery, whereas majority vote, Elo tournaments, and
+single-judge selection ignore conflict structure or resolve it rhetorically.
+The problem lies within the journal's scope of multi-agent systems and
+reasoning under uncertainty, and bears on the production of trustworthy
+intelligent systems.
+
+We present \textsc{ConsensusCourt}, a procedural arbitration framework built
+from domain-neutral primitives: an asymmetric burden of proof under which a
+claim is convicted only by a detected contradiction pair; a
+pedigree--recency--relevance scorer whose confidence channel is structurally
+decoupled from conviction; a three-state verification policy that keeps
+infrastructure failures out of the verdict channel; and explicit human
+escalation. Unlike courtroom-style LLM debaters, the core is deterministic
+and zero-LLM, which makes every conviction auditable and every experiment
+reproducible from a single regression script under pre-registered red-line
+assertions.
+
+Three controlled results do not depend on the authorship of our benchmark.
+(i)~A counting law calibrates the court's advantage over
+guilty-presumption screening (slopes $0.942$ and $-0.857$ against expected
+$1.0$ and $-1.0$). (ii)~A single-variable network-failure experiment holds
+clean-claim FPR at $0$ under failure rates up to $100\%$ for the three-state
+policy, whereas the common two-state fail-closed policy convicts up to
+$100\%$ of innocent claims. (iii)~The conviction--confidence decoupling
+invariant is preserved under every scorer ablation. On the author-built
+synthetic layer of a four-layer 954-case benchmark (reported at regression
+scale), the full court reaches recall $1.0$ / FPR $0.0$ where all three
+standard baselines fail at least one side of the recall/FPR frontier at
+every scanned threshold; two executed LLM-side ablations and a per-case
+advantage decomposition are also reported. The benchmark's construction
+boundaries and pending cross-domain validation are stated explicitly in the
+manuscript.
+
+The manuscript is original, has not been published previously in an archival
+journal, and is not under consideration elsewhere. It is a single-author
+work; the required declarations (competing interest, CRediT contribution
+statement, data/code availability, and generative-AI disclosure) appear
+before the reference list. The runnable code, scripts, and frozen JSON/JSONL
+reports backing every number are public at
+\texttt{github.com/weiransoft/consensuscourt-preprint} and available from
+the author on request.
+
+We believe a procedural, failure-aware, and auditable treatment of
+multi-source conflict offers the \emph{AIJ} readership a reusable perspective
+on trustworthy multi-agent systems. Thank you for your time and
+consideration.
+
+\vspace{0.1em}
+
+Sincerely,
+
+\vspace{0.7em}
+
+Wei Wang\\
+AI Senior Engineer, Hongene Biotechnology Limited\\
+Corresponding author: \texttt{wangwei8@hongene.com}
+
+\end{document}
