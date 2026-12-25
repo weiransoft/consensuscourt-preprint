@@ -76,10 +76,11 @@ scientific research pipelines. Claims are presumed innocent until a detected
 pedigree--recency--relevance scorer supplies confidence structurally
 decoupled from conviction; a three-state verification policy excludes
 infrastructure failures from the conviction channel; and uncertain cases
-escalate to human review. Three results do not depend on benchmark
-authorship. (i)~A counting law calibrates the advantage over
-guilty-presumption screening (slopes $0.942$ and $-0.857$ vs.\ expected
-$1.0$ and $-1.0$). (ii)~In a single-variable failure-injection experiment,
+escalate to human review. Three controlled analyses reduce dependence on
+benchmark authorship. (i)~A controlled counting-law scaling calibration
+tracks the advantage over guilty-presumption screening (empirical slopes
+$0.942$ and $-0.857$ vs.\ expected scaling $1.0$ and $-1.0$). (ii)~In a
+single-variable failure-injection experiment,
 the three-state policy keeps clean-claim FPR at $0$ under failure rates up
 to $100\%$, versus up to $100\%$ convictions under the two-state policy.
 (iii)~The conviction--confidence decoupling invariant survives every scorer
@@ -213,8 +214,9 @@ this paper, however, is concentrated on scientific claims, using a four-layer
 benchmark that is largely author-built and evaluated at regression scale
 (\S\ref{sec:ddb}, \S\ref{sec:limits}). To prevent benchmark construction from
 carrying the paper's general claim, the results we foreground are the three
-that do not depend on benchmark authorship: the calibrated counting law
-(\S\ref{sec:decomp}), the controlled network-failure experiment in which
+that reduce dependence on benchmark authorship: the controlled counting-law
+scaling calibration (\S\ref{sec:decomp}), the controlled network-failure
+experiment in which
 only the failure-mapping policy differs between arms
 (\S\ref{sec:network}), and the conviction--confidence decoupling invariant
 preserved under every scorer ablation (\S\ref{sec:scorerabl}). Cross-domain
@@ -424,10 +426,13 @@ fails the suite.
 \section{Theoretical Guarantees}\label{sec:theory}
 
 We state two structural propositions (set-algebra identities and
-implementation invariants—true by construction rather than empirically
-falsifiable) and one falsifiable theorem (the counting law), whose
-quantitative predictions drive the experimental design; full proofs and
-counting lemmas are in the project's outline document.
+implementation invariants---true by construction rather than empirically
+falsifiable) and one heuristic scaling calibration (the counting-law form):
+an approximate design relation rather than a closed-form theorem. Its
+set-algebra core is exact (Proposition~\ref{prop:decomp}), whereas the
+exponent-level predictions are calibrated on controlled null cases and are
+reported in Section~\ref{sec:robust} as observed slopes with their empirical
+scope, not as universal constants.
 
 \subsection{Setup}
 
@@ -454,23 +459,26 @@ that holds by construction; its empirical content is the layer attribution
 measured in Section~\ref{sec:decomp}, not the closure itself.
 \end{proposition}
 
-\begin{theorem}[Counting bound on the FPR ratio]\label{thm:counting}
+\begin{proposition}[Heuristic counting calibration for the FPR ratio]\label{thm:counting}
 Under a null case with $m$ evidence items, single-claim defect rate $p_0$,
 per-pair pseudo-mismatch rate $q_K$, and pairwise dependency $\kappa$
 (Section~\ref{sec:decomp} for the measured estimator), the expected FPRs
-satisfy
+follow the approximate scaling
 \[
 \frac{\mathrm{FPR}_{\text{guilty}}}{\mathrm{FPR}_{\text{ABP}}}
 \;\approx\;
 \frac{1-(1-p_0)^m}{q_K\,\kappa\,\binom{m}{2}} ,
 \qquad
-q_K \text{ through } K\sim \kappa\, q_K^2 \binom{m}{2}\text{ joint events},
+q_K \text{ through } K\sim \kappa\, q_K^2 \binom{m}{2}\text{ joint events}.
 \]
-and the Bonferroni-consistent bound $\mathrm{FPR}$ ratio $\geq
-1/(\kappa\binom{m}{2}\cdot \frac{q_K}{p_0})$ tightens as $m$ grows: the
-ABP advantage widens with case size, with crossover $m^\ast$ where the
+A Bonferroni-style accounting motivates an approximate lower-bound scaling
+of the FPR ratio of order
+$1/(\kappa\binom{m}{2}\cdot \frac{q_K}{p_0})$ that tightens as $m$ grows;
+this is a heuristic design argument checked empirically
+(Section~\ref{sec:robust}), not a formally proven bound. It predicts that
+the ABP advantage widens with case size, with a crossover $m^\ast$ where the
 counting-based budgets of the two mechanisms intersect.
-\end{theorem}
+\end{proposition}
 
 \begin{proposition}[Order invariance]\label{prop:order}
 The canonical seven-step court produces a verdict invariant to the input
@@ -599,14 +607,26 @@ is the arbitration logic. Baselines: \textbf{MajorityVote} (equal-weight
 agent votes, thresholds 0.7/0.4), \textbf{EloArbiter} (role-weighted average
 calibrated through a single-round Elo transform, approximating tournament
 review \citealp{gottweis2025coscientist}), \textbf{SingleJudge}
-(max-confidence evidence decides alone).
+(max-confidence evidence decides alone). All three are deterministic,
+zero-LLM rule approximations of the named aggregation families rather than
+full tournament or hosted-LLM implementations: the Elo arm applies a
+single-round Elo transform to role-weighted scores and reports the
+calibrated value as confidence while its verdict uses the weighted average,
+and the single judge is a max-confidence scoring rule rather than an LLM
+judge. A real hosted-LLM arbiter and a
+prosecution--skeptic--judge debate protocol are executed separately on the
+same 208-case pool and reported as LLM-side baselines in
+Section~\ref{sec:llmablation} (Table~\ref{tab:llmabl}).
 
 \begin{table}[t]
 \centering\small
 \caption{Main comparison on \ddb{} L1+L1.5 ($n=208$, seed 42). ``Reject''
 is the primary operating point; ``non-support'' (reject or conditional) is a
 sensitivity operating point. Rejection-point Recall and FPR carry Wilson
-score 95\% confidence intervals. Best per column in bold.}
+score 95\% confidence intervals. Best per column in bold. The three baselines
+are deterministic rule-based approximations of vote/Elo/judge families (see
+text), not full tournament or hosted-LLM systems; hosted-LLM arbiter and
+debate results on the same pool appear in Table~\ref{tab:llmabl}.}
 \label{tab:main}
 \setlength{\tabcolsep}{2.4pt}% 10 列宽表收窄列间距，避免 overfull
 \begin{tabular}{@{}lcccccc|ccc@{}}
@@ -697,14 +717,22 @@ recall $=1.0$ at FPR $=0.0$. Data:
 
 \subsection{Pilot: ABP vs.\ guilty-presumption pre-screening}\label{sec:h2a}
 
-On the full 600-case L1 layer, the guilty-presumption pre-screen (any
-formal defect $\Rightarrow$ case rejection, the standard retrieval-firewall
-policy) achieves recall $0.6$ at FPR $0.5$ overall—convicting 100\% of
-defect-only negatives (by design) but also 50\% of clean-neutral negatives
-via collateral pollution. ABP holds recall $1.0$ / FPR $0.0$ on the same
-cases. This is the empirical form of Proposition~\ref{prop:decomp}: the guilty
-screen's $P(\dd)=0.203$ on the 148-case negative basis is entirely
-defect-only ($S$), all of which ABP spares ($P(\mm)=0$).
+On the full 600-case L1 layer (300 positive cases and 300 no-contradiction
+negatives, the latter split into 150 defect-only and 150 clean-neutral
+cases), the guilty-presumption pre-screen (any formal defect
+$\Rightarrow$ case rejection, the standard retrieval-firewall policy)
+achieves recall $0.6$ at overall FPR $0.5$ on the 300 negatives. The false
+convictions are concentrated entirely in the defect-only stratum, whose FPR
+is $1.0$ (150/150), whereas the clean-neutral stratum incurs FPR $0.0$
+(0/150): the firewall rejects a no-contradiction claim solely because its
+evidence pool carries a formal defect, but it does not convict clean-neutral
+cases. ABP holds recall $1.0$ / FPR $0.0$ on the same 600 cases. This is the
+empirical form of Proposition~\ref{prop:decomp}: on the smaller 148-case
+negative basis used in Section~\ref{sec:decomp}, the guilty screen's
+$P(\dd)=0.203$ (30/148) is likewise entirely defect-only ($S$), all of which
+ABP spares ($P(\mm)=0$). The two denominators are kept distinct throughout:
+the 600-case pilot uses 300 negatives, whereas the decomposition pool uses
+148.
 
 \subsection{Component ablations}\label{sec:courtabl}
 
@@ -796,15 +824,18 @@ for early-termination designs and decays as the termination threshold
 tightens—supporting the design choice of full deliberation before
 disposition.
 
-\textbf{Counting-law calibration (Theorem~\ref{thm:counting}).} Under
-controlled null cases ($p_0=0.30$ designed defect injection, unique-source
-construction so that all $\binom{m}{2}$ pairs are live, 300 trials per
-$m\in\{3,5,10,20\}$): the log-log slope of false pairs against
-$\binom{m}{2}$ is $0.942$ (expected $1.0$), the advantage-ratio slope
-against $(m-1)$ is $-0.857$ (expected $-1.0$), and the empirical
-ratio meets the Bonferroni bound pointwise at every grid point; the
-crossover is $m^\ast\!\approx\!18.5$. The court's advantage widens with
-case size, closely tracking the counting law.
+\textbf{Counting-law scaling calibration (Proposition~\ref{thm:counting},
+empirical).} Under controlled null cases ($p_0=0.30$ designed defect
+injection, unique-source construction so that all $\binom{m}{2}$ pairs are
+live, 300 trials per $m\in\{3,5,10,20\}$): the log-log slope of false pairs
+against $\binom{m}{2}$ is $0.942$ (expected scaling $1.0$), the
+advantage-ratio slope against $(m-1)$ is $-0.857$ (expected scaling $-1.0$),
+and the empirical ratio meets the Bonferroni-style scaling pointwise at every
+grid point; the crossover is $m^\ast\!\approx\!18.5$. The court's advantage
+widens with case size, closely tracking the predicted scaling within the
+regression-scale scope of this null generator; the slopes are point estimates
+without confidence intervals in this revision, so they should be read as
+calibration observations rather than universal constants.
 
 \textbf{Source-label noise ($\pm 20\%$).} A corruption pass re-labels
 exactly $\max(1, \lfloor 0.2m \rceil)$ sources per case (50 replicates per
@@ -1236,11 +1267,12 @@ research pipelines as procedural arbitration. Claims are presumed innocent;
 conviction requires a detected contradiction pair; confidence is calibrated
 by evidence scoring;
 cases that cannot be judged escalate to human review; and infrastructure
-failures are kept out of the conviction channel. Three results carry the
-evidential weight and do not depend on benchmark authorship: the counting
-law's calibrated advantage
-(slopes $0.942$/$-0.857$ against expected $1.0$/$-1.0$, with the empirical
-ratio meeting the Bonferroni bound at every grid point), the three-state
+failures are kept out of the conviction channel. Three controlled or
+construction-level results carry the evidential weight and reduce dependence
+on benchmark authorship: the counting-law scaling calibration of the
+advantage (empirical slopes $0.942$/$-0.857$ against expected scaling
+$1.0$/$-1.0$, with the empirical ratio meeting the Bonferroni-style scaling
+at every grid point), the three-state
 verification policy's zero network-failure false positives under matched
 injection, and the conviction--confidence decoupling invariant preserved
 under every scorer ablation. On the author-built synthetic layer of the
@@ -1356,7 +1388,7 @@ operating points); component ablation (no\_abp conviction collapse on L1;
 reviewer/BOSS conviction invariance; BOSS escalation monotonicity; headless
 pipeline parity with production \texttt{hold\_court}); scorer ablation
 (R1 monotonicity; R2 effect direction); robustness (permutation
-divergence $=0$; counting-law slopes within bands; noise-induced negative
+divergence $=0$; counting-law scaling slopes within calibrated bands; noise-induced negative
 convictions $=0$ with audited empty set; noise recall $\geq 0.95$; mean
 $|\Delta$conf$| \leq 0.05$); advantage decomposition (exact closure;
 zero critical evidence; $P(S) > P(M{\setminus}\dd)$; $q_K$ ordering;
